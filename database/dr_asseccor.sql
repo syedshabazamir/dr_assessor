@@ -1,7 +1,3 @@
--- DR Assessor database schema (PostgreSQL)
--- Safe to run on your existing database: it only creates what is missing.
--- Run with:  psql -U postgres -h localhost -d dr_assessor -f dr_assessor.sql
-
 CREATE TABLE IF NOT EXISTS app_users (
     user_id     SERIAL PRIMARY KEY,
     full_name   VARCHAR(150) NOT NULL,
