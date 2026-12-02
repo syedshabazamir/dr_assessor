@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Risk Analysis | DR Assessor{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Risk Analysis</h2>
+    <p class="text-muted mb-0">Your weakest areas across all assessments, and the organizations that need attention
+        first.</p>
+</div>
+
+{% if not has_data %}
+<div class="card p-4">
+    <p class="mb-2">There is no assessment data to analyse yet.</p>
+    <a href="{{ url_for('assessment') }}" class="btn btn-primary">Run an Assessment</a>
+</div>
+{% else %}
+
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">Organizations at High or Critical Risk</h5>
+    {% if at_risk %}
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Organization</th>
+                    <th>Latest Score</th>
+                    <th>Risk</th>
+                    <th>Assessed</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for org in at_risk %}
+                <tr>
+                    <td class="fw-semibold">{{ org.organization_name }}</td>
+                    <td>{{ org.readiness_percentage|int }}%</td>
+                    <td><span class="badge bg-{{ org.risk_level|risk_badge }}">{{ org.risk_level }}</span></td>
+                    <td>{{ org.assessment_date.strftime('%d %b %Y') }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('results', assessment_id=org.assessment_id) }}"
+                            class="btn btn-sm btn-outline-primary">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="mb-0 text-muted">No organization is currently at High or Critical risk.</p>
+    {% endif %}
+</div>
+
+{% if categories %}
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">Weakest Categories (lowest first)</h5>
+    {% for name, data in categories.items() %}
+    {% if data.percentage >= 80 %}{% set bar_color = 'success' %}
+    {% elif data.percentage >= 60 %}{% set bar_color = 'info' %}
+    {% elif data.percentage >= 40 %}{% set bar_color = 'warning' %}
+    {% else %}{% set bar_color = 'danger' %}{% endif %}
+    <div class="mb-3">
+        <div class="d-flex justify-content-between">
+            <span class="fw-semibold">{{ name }}</span>
+            <span>{{ data.percentage }}%</span>
+        </div>
+        <div class="progress" style="height: 10px;">
+            <div class="progress-bar bg-{{ bar_color }}" data-width="{{ data.percentage }}"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card p-4">
+    <h5 class="mb-3">Top Issues to Fix</h5>
+    {% if weak_questions %}
+    <ul class="list-group list-group-flush">
+        {% for q in weak_questions %}
+        <li class="list-group-item px-0">
+            <small class="text-muted text-uppercase me-2">{{ q.category }}</small>
+            {{ q.question }}
+            <div class="mt-1">
+                {% if q.no %}<span class="badge bg-danger me-1">{{ q.no }} Missing</span>{% endif %}
+                {% if q.partial %}<span class="badge bg-warning text-dark">{{ q.partial }} Partial</span>{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mb-0 text-muted">No gaps found. All answers so far are fully covered.</p>
+    {% endif %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    Category details are only available for assessments made after the answers table was added. Run a new assessment to
+    see them.
+</div>
+{% endif %}
+
+{% endif %}
+
+<script>
+    document.querySelectorAll('.progress-bar[data-width]').forEach(function (bar) {
+        bar.style.width = bar.dataset.width + '%';
+    });
+</script>
+{% endblock %}

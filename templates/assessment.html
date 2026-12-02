@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Assessments | DR Assessor{% endblock %}
+
+{% block content %}
+<h2>New Assessment</h2>
+<p>Answer each question to calculate your disaster recovery readiness.</p>
+
+{% if not organizations %}
+<div class="card p-4">
+    <p class="mb-2">You need to add an organization before running an assessment.</p>
+    <a href="{{ url_for('organization') }}" class="btn btn-primary">Add Organization</a>
+</div>
+{% else %}
+<form method="POST" class="card p-4">
+
+    <div class="mb-4">
+        <label class="form-label fw-bold">Organization</label>
+        <select name="organization_id" class="form-select" required>
+            <option value="">Select organization</option>
+            {% for org in organizations %}
+            <option value="{{ org.organization_id }}">{{ org.organization_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    {% for category, text in questions %}
+    <div class="mb-4">
+        <small class="text-muted text-uppercase">{{ category }}</small>
+        <p class="fw-semibold mb-2">{{ loop.index }}. {{ text }}</p>
+
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="q{{ loop.index0 }}" id="q{{ loop.index0 }}yes"
+                value="yes" required>
+            <label class="form-check-label" for="q{{ loop.index0 }}yes">Yes</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="q{{ loop.index0 }}" id="q{{ loop.index0 }}partial"
+                value="partial">
+            <label class="form-check-label" for="q{{ loop.index0 }}partial">Partially</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="q{{ loop.index0 }}" id="q{{ loop.index0 }}no" value="no">
+            <label class="form-check-label" for="q{{ loop.index0 }}no">No</label>
+        </div>
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary">Submit Assessment</button>
+</form>
+{% endif %}
+{% endblock %}

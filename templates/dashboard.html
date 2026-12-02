@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | DR Assessor{% endblock %}
+
+{% block content %}
+
+<div class="welcome-section">
+    <div>
+        <h2>Welcome, {{ session.get('full_name') }}!</h2>
+        <p>Here's an overview of your disaster recovery activities.</p>
+    </div>
+
+    <a href="{{ url_for('organization') }}" class="primary-btn small-btn">
+        <i data-lucide="plus"></i> Add Organization
+    </a>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue"><i data-lucide="building-2"></i></div>
+        <p>Total Organizations</p>
+        <h2>{{ total_organizations }}</h2>
+        <small>Registered organizations</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple"><i data-lucide="clipboard-check"></i></div>
+        <p>Total Assessments</p>
+        <h2>{{ total_assessments }}</h2>
+        <small>Completed assessments</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green"><i data-lucide="check-circle"></i></div>
+        <p>Good Readiness</p>
+        <h2>{{ good_assessments }}</h2>
+        <small>Score of 80% or above</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange"><i data-lucide="alert-triangle"></i></div>
+        <p>Critical Assessments</p>
+        <h2>{{ critical_assessments }}</h2>
+        <small>Score below 40%</small>
+    </div>
+
+</div>
+
+<div class="dashboard-grid">
+
+    <div class="content-card chart-card">
+        <div class="card-heading">
+            <div>
+                <h5>Assessment Overview</h5>
+                <p>Readiness distribution</p>
+            </div>
+        </div>
+        <canvas id="readinessChart"></canvas>
+    </div>
+
+    <div class="content-card">
+        <h5>Readiness Guidelines</h5>
+        <p class="text-muted">Understand your assessment scores.</p>
+
+        <div class="risk-item">
+            <span class="risk-dot green-dot"></span>
+            <span>Good</span>
+            <strong>80–100%</strong>
+        </div>
+
+        <div class="risk-item">
+            <span class="risk-dot yellow-dot"></span>
+            <span>Moderate</span>
+            <strong>60–79%</strong>
+        </div>
+
+        <div class="risk-item">
+            <span class="risk-dot orange-dot"></span>
+            <span>Needs Improvement</span>
+            <strong>40–59%</strong>
+        </div>
+
+        <div class="risk-item">
+            <span class="risk-dot red-dot"></span>
+            <span>Critical</span>
+            <strong>0–39%</strong>
+        </div>
+    </div>
+
+</div>
+
+<div class="content-card recent-card">
+
+    <div class="card-heading">
+        <div>
+            <h5>Recent Assessments</h5>
+            <p>Your latest disaster recovery assessments</p>
+        </div>
+    </div>
+
+    {% if recent_assessments %}
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Organization</th>
+                    <th>Readiness</th>
+                    <th>Risk Level</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in recent_assessments %}
+                <tr>
+                    <td>#{{ item.assessment_id }}</td>
+                    <td>{{ item.organization_name }}</td>
+                    <td>{{ item.readiness_percentage }}%</td>
+                    <td>
+                        <span class="risk-badge">
+                            {{ item.risk_level or 'Not classified' }}
+                        </span>
+                    </td>
+                    <td>{{ item.assessment_date.strftime('%d %b %Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <i data-lucide="clipboard-list"></i>
+        <h6>No assessments yet</h6>
+        <p>Add an organization to get started with your first assessment.</p>
+        <a href="{{ url_for('organization') }}" class="primary-btn small-btn">
+            Add Organization
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+{% endblock %}
